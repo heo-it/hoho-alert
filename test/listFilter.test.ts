@@ -11,7 +11,6 @@ const base: ListItem = {
   deadline: null,
   bumpedAt: null,
   title: "합정역 요가원 화목 저녁 하타 강사님 구합니다",
-  author: "센터",
   url: "https://www.hohoyoga.com/job_yoga/1",
 };
 const s = (over: Partial<Settings>): Settings => ({ ...DEFAULT_SETTINGS, ...over });

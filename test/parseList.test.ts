@@ -19,7 +19,6 @@ describe("parseList — 1페이지(샘플)", () => {
       deadline: "2026-12-31",
       bumpedAt: "2026-11-26T12:12:00+09:00",
       title: "[주 1회/수요일 22시] 샘플복싱 요가 강사 모집합니다.",
-      author: "샘플짐",
       url: "https://www.hohoyoga.com/job_yoga/50000005",
     });
   });
@@ -28,10 +27,13 @@ describe("parseList — 1페이지(샘플)", () => {
     expect(items.find((i) => i.no === 900003)!.deadline).toBeNull();
   });
 
-  it("제목·작성자의 HTML 엔티티를 풀고 공백을 정리한다", () => {
+  it("제목의 HTML 엔티티를 풀고 공백을 정리한다", () => {
     const row = items.find((i) => i.no === 900002)!;
     expect(row.title).toBe("[공덕요가] 샘플필라테스 공덕점 월수금 오후 요가 & 플라잉 구인 (12월부터)");
-    expect(row.author).toBe("샘플플라잉요가&필라테스");
+  });
+
+  it("작성자(다른 이용자의 닉네임)는 읽지 않는다 — 약관 10조 ⑦-⑨ 개인정보 수집·저장 금지", () => {
+    for (const i of items) expect(i).not.toHaveProperty("author");
   });
 });
 
@@ -63,7 +65,6 @@ describe.skipIf(!hasFixture("private/job_yoga_list.html"))("parseList — 실제
       expect(i.status).not.toBe("");
       expect(i.region).toMatch(/^\S+ \S+/);
       expect(i.title).not.toBe("");
-      expect(i.author).not.toBe("");
       expect(i.bumpedAt).toMatch(/^20\d\d-\d\d-\d\dT\d\d:\d\d:00\+09:00$/);
     }
   });

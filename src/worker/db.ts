@@ -8,7 +8,6 @@ interface PostingDb {
   title: string;
   region: string;
   deadline: string | null;
-  author: string;
   status: string;
   state: PostingState;
   first_seen_at: string;
@@ -30,7 +29,6 @@ function toRow(r: PostingDb): PostingRow {
     deadline: r.deadline,
     bumpedAt: r.bumped_at,
     title: r.title,
-    author: r.author,
     url: `https://www.hohoyoga.com/job_yoga/${r.srl}`,
   };
   return {
@@ -107,8 +105,8 @@ export class D1Repo implements Repo {
   async insertFresh(rows: Omit<PostingRow, "firstSeenAt" | "lastSeenAt" | "notifiedAt">[], now: string) {
     const stmt = this.db.prepare(
       `INSERT OR IGNORE INTO postings
-        (srl, no, title, region, deadline, author, status, state, first_seen_at, last_seen_at, bumped_at, extracted, match_result)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?9, ?10, ?11, ?12)`,
+        (srl, no, title, region, deadline, status, state, first_seen_at, last_seen_at, bumped_at, extracted, match_result)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8, ?9, ?10, ?11)`,
     );
     await this.db.batch(
       rows.map(({ item: i, state, match, extracted }) =>
@@ -118,7 +116,6 @@ export class D1Repo implements Repo {
           i.title,
           i.region,
           i.deadline,
-          i.author,
           i.status,
           state,
           now,

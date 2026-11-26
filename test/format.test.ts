@@ -10,7 +10,6 @@ const item: ListItem = {
   deadline: null,
   bumpedAt: null,
   title: "금요일 저녁 두타임 선생님을 모십니다",
-  author: "a",
   url: "https://www.hohoyoga.com/job_yoga/40669018",
 };
 

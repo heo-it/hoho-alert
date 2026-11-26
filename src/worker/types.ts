@@ -13,7 +13,6 @@ export interface ListItem {
   /** 마지막 "갱신" 시각(KST, ISO). 없으면 null */
   bumpedAt: string | null;
   title: string;
-  author: string;
   url: string;
 }
 

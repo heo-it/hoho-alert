@@ -10,7 +10,6 @@ const item = (srl: number): ListItem => ({
   deadline: null,
   bumpedAt: null,
   title: `글 ${srl}`,
-  author: "a",
   url: `https://www.hohoyoga.com/job_yoga/${srl}`,
 });
 
