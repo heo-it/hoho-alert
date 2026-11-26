@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hoho-alert",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    // 웹앱(Vite 빌드 결과). /api/* 는 Worker가 먼저 받는다.
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "triggers": {
+    // 수집은 GitHub Actions가 한다(호호요가가 Worker발 요청을 막음). 여기서는 수집기 감시만.
+    "crons": ["*/30 * * * *"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hoho-alert",
+      // `wrangler d1 create hoho-alert` 후 받은 ID로 바꾼다. 로컬 개발은 이 값과 무관하게 동작한다.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // VAPID 연락처(푸시 서비스가 문제 시 연락할 주소). 개인 이메일 대신 저장소 주소를 쓴다.
+    "VAPID_SUBJECT": "https://github.com/heo-it/hoho-alert"
+  },
+  // 비밀 값(직접 `wrangler secret put` 으로 넣는다): API_TOKEN, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY,
+  // 2단계: HOHO_USER_ID, HOHO_PASSWORD
+  "observability": { "enabled": true }
+}

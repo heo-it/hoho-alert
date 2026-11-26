@@ -1,0 +1,4 @@
+# 로컬 개발용 비밀 값. `npm run vapid` 가 .dev.vars 를 만들어 준다(git 제외).
+API_TOKEN=
+VAPID_PUBLIC_KEY=
+VAPID_PRIVATE_KEY=
