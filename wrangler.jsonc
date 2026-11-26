@@ -17,7 +17,7 @@
       "binding": "DB",
       "database_name": "hoho-alert",
       // `wrangler d1 create hoho-alert` 후 받은 ID로 바꾼다. 로컬 개발은 이 값과 무관하게 동작한다.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "5d998643-de98-42c2-b3d0-05c5cf44b585",
       "migrations_dir": "migrations"
     }
   ],
