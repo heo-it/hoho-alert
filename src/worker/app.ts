@@ -25,7 +25,7 @@ export async function watchdog(env: Env): Promise<void> {
   if (!v.alert) return;
   await makeNotifier(env).send({
     title: "호호요가 알림: 수집이 멈췄어요",
-    body: `${v.minutes}분째 수집기 연락이 없어요. GitHub Actions 실행 상태를 확인해 주세요.`,
+    body: `${Math.floor(v.minutes / 60)}시간째 수집기 연락이 없어요. GitHub Actions 실행 상태를 확인해 주세요.`,
     url: ACTIONS_URL,
     tag: "watchdog",
   });

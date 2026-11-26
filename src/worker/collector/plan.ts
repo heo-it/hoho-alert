@@ -13,10 +13,14 @@ export function splitNew(items: ListItem[], known: Set<number>): { fresh: ListIt
   return { fresh, seen };
 }
 
-export function planCollect(p: { pageItems: number; freshOnPage: number; isFirstRun: boolean }): {
+/** 한 번 수집에서 읽는 최대 목록 페이지 수. 하루 1회 수집 기준, 하루치(갱신 포함 약 80건)를 넉넉히 덮는다. */
+export const MAX_LIST_PAGES = 8;
+
+/** 이번 페이지에 처음 보는 글이 있으면 그 아래에도 있을 수 있으니 다음 페이지를 읽는다. 첫 실행은 1페이지만, 알림 없이. */
+export function planCollect(p: { page: number; freshOnPage: number; isFirstRun: boolean }): {
   fetchNextPage: boolean;
   notify: boolean;
 } {
   if (p.isFirstRun) return { fetchNextPage: false, notify: false };
-  return { fetchNextPage: p.pageItems > 0 && p.freshOnPage === p.pageItems, notify: true };
+  return { fetchNextPage: p.freshOnPage > 0 && p.page < MAX_LIST_PAGES, notify: true };
 }

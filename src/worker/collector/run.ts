@@ -31,7 +31,7 @@ export interface Repo {
 }
 
 /** 목록 페이지 요청. session은 같은 실행 안에서 쿠키를 이어 쓰기 위한 상자(2페이지는 쿠키·Referer가 있어야 열린다). */
-export type FetchPage = (page: 1 | 2, session: ListSession) => Promise<string>;
+export type FetchPage = (page: number, session: ListSession) => Promise<string>;
 export interface ListSession {
   cookie?: string;
 }
@@ -69,8 +69,8 @@ export interface CollectResult {
 /** 요청 사이 간격(robots.txt Crawl-delay 1초보다 넉넉히) */
 export const REQUEST_GAP_MS = 1500;
 const FAIL_ALERT_AT = 3;
-/** 본문 없이 보내는 경우 한 번에 보낼 최대 알림 수(폭주 방지) */
-const MAX_NOTIFY_PER_RUN = 20;
+/** 본문 없이 보내는 경우 한 번에 보낼 최대 알림 수(폭주 방지). 하루 1회 수집이라 하루치를 다 보낼 만큼 둔다. */
+const MAX_NOTIFY_PER_RUN = 50;
 
 export async function runCollect(d: CollectDeps): Promise<CollectResult> {
   const log = d.log ?? (() => {});
@@ -94,16 +94,20 @@ export async function runCollect(d: CollectDeps): Promise<CollectResult> {
 
   let known = await d.repo.knownSrls(items.map((i) => i.srl));
   let { fresh, seen } = splitNew(items, known);
-  if (planCollect({ pageItems: items.length, freshOnPage: fresh.length, isFirstRun: firstRun }).fetchNextPage) {
+  let freshOnPage = fresh.length;
+  for (let page = 1; planCollect({ page, freshOnPage, isFirstRun: firstRun }).fetchNextPage; page++) {
     try {
       await d.sleep(REQUEST_GAP_MS);
-      const more = parseList(await d.fetchPage(2, session));
-      result.pages = 2;
+      const more = parseList(await d.fetchPage(page + 1, session));
+      result.pages = page + 1;
+      const before = fresh.length;
       items = [...items, ...more];
       known = await d.repo.knownSrls(items.map((i) => i.srl));
       ({ fresh, seen } = splitNew(items, known));
+      freshOnPage = fresh.length - before;
     } catch (e) {
-      log("2페이지 실패 — 1페이지만 처리", String(e));
+      log(`${page + 1}페이지 실패 — ${page}페이지까지만 처리`, String(e));
+      break;
     }
   }
   result.parsed = items.length;

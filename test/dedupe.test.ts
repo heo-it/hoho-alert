@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planCollect, splitNew } from "../src/worker/collector/plan.ts";
+import { MAX_LIST_PAGES, planCollect, splitNew } from "../src/worker/collector/plan.ts";
 import type { ListItem } from "../src/worker/types.ts";
 
 const item = (srl: number): ListItem => ({
@@ -26,17 +26,19 @@ describe("splitNew — 글번호 기준 중복 제거", () => {
   });
 });
 
-describe("planCollect — 2페이지 여부와 첫 실행", () => {
-  it("1페이지가 전부 처음 보는 글이면 2페이지도 읽는다", () => {
-    expect(planCollect({ pageItems: 20, freshOnPage: 20, isFirstRun: false }).fetchNextPage).toBe(true);
+describe("planCollect — 다음 페이지 여부와 첫 실행", () => {
+  it("이번 페이지에 처음 보는 글이 하나라도 있으면 다음 페이지도 읽는다(하루 1회 수집이라 여러 페이지에 걸쳐 쌓인다)", () => {
+    expect(planCollect({ page: 1, freshOnPage: 1, isFirstRun: false }).fetchNextPage).toBe(true);
+    expect(planCollect({ page: 3, freshOnPage: 20, isFirstRun: false }).fetchNextPage).toBe(true);
   });
-  it("아는 글이 하나라도 있으면 1페이지로 끝낸다", () => {
-    expect(planCollect({ pageItems: 20, freshOnPage: 19, isFirstRun: false }).fetchNextPage).toBe(false);
+  it("이번 페이지가 전부 아는 글이면 멈춘다", () => {
+    expect(planCollect({ page: 1, freshOnPage: 0, isFirstRun: false }).fetchNextPage).toBe(false);
   });
-  it("첫 실행은 DB만 채우고 알림을 보내지 않으며, 2페이지도 읽지 않는다", () => {
-    expect(planCollect({ pageItems: 20, freshOnPage: 20, isFirstRun: true })).toEqual({ fetchNextPage: false, notify: false });
+  it(`최대 ${MAX_LIST_PAGES}페이지까지만 읽는다`, () => {
+    expect(planCollect({ page: MAX_LIST_PAGES - 1, freshOnPage: 20, isFirstRun: false }).fetchNextPage).toBe(true);
+    expect(planCollect({ page: MAX_LIST_PAGES, freshOnPage: 20, isFirstRun: false }).fetchNextPage).toBe(false);
   });
-  it("목록이 비었으면 2페이지를 읽지 않는다", () => {
-    expect(planCollect({ pageItems: 0, freshOnPage: 0, isFirstRun: false }).fetchNextPage).toBe(false);
+  it("첫 실행은 DB만 채우고 알림을 보내지 않으며, 다음 페이지도 읽지 않는다", () => {
+    expect(planCollect({ page: 1, freshOnPage: 20, isFirstRun: true })).toEqual({ fetchNextPage: false, notify: false });
   });
 });

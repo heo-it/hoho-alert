@@ -1,11 +1,11 @@
 name: collect
 
-# 호호요가 목록을 5분마다 읽어 Worker로 넘긴다.
+# 호호요가 목록을 매일 오전 8시(KST)에 읽어 Worker로 넘긴다.
 # (호호요가는 Cloudflare Worker에서 나가는 요청을 403으로 막아서, 읽기만 여기서 한다.)
 # GitHub 예약 실행은 몇 분씩 늦거나 건너뛸 수 있다. 오래 멈추면 Worker의 감시 cron이 푸시로 알린다.
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "0 23 * * *" # UTC 23:00 = KST 08:00
   workflow_dispatch:
 
 concurrency:
