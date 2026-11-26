@@ -17,6 +17,8 @@ permissions:
 
 jobs:
   collect:
+    # 배포 전(저장소 변수 WORKER_URL 미설정)에는 실행하지 않는다
+    if: ${{ vars.WORKER_URL != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
